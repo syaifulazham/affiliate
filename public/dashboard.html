@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Insurance Affiliate Platform</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>🛡️ InsureAffiliates</h1>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item active">
+                <span class="icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="/referrals" class="nav-item">
+                <span class="icon">👥</span>
+                <span>Referrals</span>
+            </a>
+            <a href="/commissions" class="nav-item">
+                <span class="icon">💰</span>
+                <span>Commissions</span>
+            </a>
+            <a href="/marketing" class="nav-item">
+                <span class="icon">📢</span>
+                <span>Marketing</span>
+            </a>
+            <a href="/profile" class="nav-item">
+                <span class="icon">👤</span>
+                <span>Profile</span>
+            </a>
+            <a href="/settings" class="nav-item">
+                <span class="icon">⚙️</span>
+                <span>Settings</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <button id="logoutBtn" class="logout-btn">
+                <span class="icon">🚪</span>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="search-container">
+                <input type="search" placeholder="Search..." class="search-input">
+            </div>
+            <div class="top-bar-actions">
+                <button class="notification-btn">
+                    <span class="icon">🔔</span>
+                    <span class="badge">3</span>
+                </button>
+                <div class="user-menu">
+                    <img src="https://ui-avatars.com/api/?name=User&background=0284c7&color=fff" alt="User" class="avatar">
+                    <div class="user-info">
+                        <span class="user-name" id="userName">Loading...</span>
+                        <span class="user-role">Affiliate Member</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <!-- Welcome Banner -->
+            <div class="welcome-banner" id="profileIncompleteBanner" style="display: none;">
+                <div class="banner-content">
+                    <h2>👋 Welcome! Complete Your Profile</h2>
+                    <p>You're almost there! Complete your profile to unlock all features and start earning commissions.</p>
+                </div>
+                <a href="/complete-profile" class="btn btn-primary">Complete Profile Now</a>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #0284c7;">💰</div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Earnings</p>
+                        <h3 class="stat-value" id="totalEarnings">RM 0.00</h3>
+                        <p class="stat-change positive">+12.5% this month</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #10b981;">👥</div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Referrals</p>
+                        <h3 class="stat-value" id="totalReferrals">0</h3>
+                        <p class="stat-change positive">+3 this week</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #8b5cf6;">📈</div>
+                    <div class="stat-content">
+                        <p class="stat-label">Conversion Rate</p>
+                        <h3 class="stat-value" id="conversionRate">0%</h3>
+                        <p class="stat-change neutral">--</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #f59e0b;">🔗</div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Clicks</p>
+                        <h3 class="stat-value" id="totalClicks">0</h3>
+                        <p class="stat-change positive">+24 today</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Referral Link Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Your Referral Link</h3>
+                </div>
+                <div class="card-body">
+                    <div class="referral-link-container">
+                        <div class="referral-code-display">
+                            <label>Referral Code</label>
+                            <div class="code-box">
+                                <span id="referralCode">Loading...</span>
+                                <button class="copy-btn" id="copyCodeBtn">📋 Copy</button>
+                            </div>
+                        </div>
+                        <div class="referral-link-display">
+                            <label>Referral Link</label>
+                            <div class="link-box">
+                                <input type="text" id="referralLink" readonly value="Loading...">
+                                <button class="copy-btn" id="copyLinkBtn">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="share-buttons">
+                        <button class="share-btn whatsapp">
+                            <span>📱</span> WhatsApp
+                        </button>
+                        <button class="share-btn facebook">
+                            <span>📘</span> Facebook
+                        </button>
+                        <button class="share-btn twitter">
+                            <span>🐦</span> Twitter
+                        </button>
+                        <button class="share-btn email">
+                            <span>✉️</span> Email
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two Column Layout -->
+            <div class="two-column">
+                <!-- Recent Activity -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Recent Activity</h3>
+                        <a href="/activity" class="view-all">View All</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="activity-list" id="activityList">
+                            <div class="activity-item">
+                                <div class="activity-icon" style="background: #dbeafe;">🔗</div>
+                                <div class="activity-content">
+                                    <p class="activity-title">New click on your referral link</p>
+                                    <p class="activity-time">2 minutes ago</p>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon" style="background: #dcfce7;">💰</div>
+                                <div class="activity-content">
+                                    <p class="activity-title">Commission earned: RM 45.00</p>
+                                    <p class="activity-time">1 hour ago</p>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon" style="background: #fef3c7;">👤</div>
+                                <div class="activity-content">
+                                    <p class="activity-title">New referral signed up</p>
+                                    <p class="activity-time">3 hours ago</p>
+                                </div>
+                            </div>
+                            <div class="empty-state" style="display: none;">
+                                <p>No recent activity</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Commission Breakdown -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Commission Breakdown</h3>
+                        <select class="period-select">
+                            <option>This Month</option>
+                            <option>Last Month</option>
+                            <option>This Year</option>
+                        </select>
+                    </div>
+                    <div class="card-body">
+                        <div class="commission-list" id="commissionList">
+                            <div class="commission-item">
+                                <div class="commission-info">
+                                    <p class="commission-type">Life Insurance</p>
+                                    <p class="commission-amount">RM 0.00</p>
+                                </div>
+                                <div class="commission-bar">
+                                    <div class="bar-fill" style="width: 0%; background: #0284c7;"></div>
+                                </div>
+                            </div>
+                            <div class="commission-item">
+                                <div class="commission-info">
+                                    <p class="commission-type">Medical Insurance</p>
+                                    <p class="commission-amount">RM 0.00</p>
+                                </div>
+                                <div class="commission-bar">
+                                    <div class="bar-fill" style="width: 0%; background: #10b981;"></div>
+                                </div>
+                            </div>
+                            <div class="commission-item">
+                                <div class="commission-info">
+                                    <p class="commission-type">Motor Insurance</p>
+                                    <p class="commission-amount">RM 0.00</p>
+                                </div>
+                                <div class="commission-bar">
+                                    <div class="bar-fill" style="width: 0%; background: #8b5cf6;"></div>
+                                </div>
+                            </div>
+                            <div class="commission-item">
+                                <div class="commission-info">
+                                    <p class="commission-type">Travel Insurance</p>
+                                    <p class="commission-amount">RM 0.00</p>
+                                </div>
+                                <div class="commission-bar">
+                                    <div class="bar-fill" style="width: 0%; background: #f59e0b;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,768 @@
+// ============================================
+// MULTI-PRINCIPAL INSURANCE AFFILIATE PLATFORM
+// Prisma Schema - Malaysia Specific
+// ============================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum UserRole {
+  SUPER_ADMIN      // Full platform control
+  AGENCY_ADMIN     // Manages agency, principals, products, affiliates
+  AFFILIATE_MEMBER // Promotes products and earns commissions
+  VIEWER           // Read-only access for reports
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  PENDING_VERIFICATION
+  BLOCKED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+enum IdentificationType {
+  NRIC          // Malaysian IC
+  PASSPORT
+  BUSINESS_REG  // SSM Registration
+}
+
+enum MalaysianState {
+  JOHOR
+  KEDAH
+  KELANTAN
+  MELAKA
+  NEGERI_SEMBILAN
+  PAHANG
+  PENANG
+  PERAK
+  PERLIS
+  SABAH
+  SARAWAK
+  SELANGOR
+  TERENGGANU
+  WP_KUALA_LUMPUR
+  WP_LABUAN
+  WP_PUTRAJAYA
+}
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+  DRAFT
+  DISCONTINUED
+}
+
+enum ProductCategory {
+  LIFE_INSURANCE
+  MEDICAL_INSURANCE
+  MOTOR_INSURANCE
+  TRAVEL_INSURANCE
+  PERSONAL_ACCIDENT
+  FIRE_INSURANCE
+  HOME_INSURANCE
+  INVESTMENT_LINKED
+}
+
+enum CommissionStatus {
+  PENDING
+  APPROVED
+  PAID
+  REJECTED
+  CANCELLED
+  PROCESSING
+}
+
+// CommissionTier removed - Using dynamic tier levels instead
+// Each commission structure can define its own number of tiers (1-10)
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  ONLINE_BANKING
+  CREDIT_CARD
+  DEBIT_CARD
+  E_WALLET
+  CHEQUE
+}
+
+enum PayoutStatus {
+  REQUESTED
+  PENDING_APPROVAL
+  APPROVED
+  PROCESSING
+  COMPLETED
+  REJECTED
+  FAILED
+}
+
+enum NotificationType {
+  EMAIL
+  SMS
+  PUSH
+  IN_APP
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+  READ
+}
+
+// ============================================
+// USER MANAGEMENT
+// ============================================
+
+model User {
+  id                String            @id @default(cuid())
+  email             String            @unique
+  phone             String            @unique // Malaysian format: +60123456789
+  password          String
+  role              UserRole          @default(AFFILIATE_MEMBER)
+  status            UserStatus        @default(PENDING_VERIFICATION)
+  
+  // OAuth IDs
+  googleId          String?           @unique
+  facebookId        String?           @unique
+  microsoftId       String?           @unique
+  
+  emailVerified     Boolean           @default(false)
+  emailVerifiedAt   DateTime?
+  phoneVerified     Boolean           @default(false)
+  phoneVerifiedAt   DateTime?
+  lastLoginAt       DateTime?
+  loginAttempts     Int               @default(0)
+  lockedUntil       DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  deletedAt         DateTime?
+
+  // Relationships
+  profile           UserProfile?
+  bankingInfo       BankingInfo?
+  referralCode      ReferralCode?
+  
+  // Referral hierarchy (self-referential)
+  referredBy        User?             @relation("UserReferrals", fields: [referredById], references: [id])
+  referredById      String?
+  referrals         User[]            @relation("UserReferrals")
+  
+  // Activity
+  sessions          UserSession[]
+  passwordResets    PasswordReset[]
+  auditLogs         AuditLog[]
+  
+  // Business
+  commissions       Commission[]
+  transactions      Transaction[]
+  payoutRequests    PayoutRequest[]
+  clicks            ReferralClick[]
+  notifications     Notification[]
+  
+  @@index([email])
+  @@index([phone])
+  @@index([role, status])
+  @@index([referredById])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model UserProfile {
+  id                  String              @id @default(cuid())
+  userId              String              @unique
+  
+  // Personal Information (Malaysia-specific)
+  firstName           String
+  lastName            String
+  displayName         String?
+  gender              Gender?
+  dateOfBirth         DateTime?
+  
+  // Identification (Malaysia-specific)
+  identificationType  IdentificationType  @default(NRIC)
+  identificationNo    String              @unique // NRIC: 123456-12-1234
+  
+  // Address (Malaysia-specific)
+  address1            String
+  address2            String?
+  city                String
+  state               MalaysianState
+  postcode            String              // Malaysian postcode: 5 digits
+  country             String              @default("Malaysia")
+  
+  // Additional Info
+  profilePicture      String?
+  bio                 String?             @db.Text
+  
+  // Agency/Business Info (if applicable)
+  agencyName          String?
+  agencyRegNo         String?             // SSM Registration Number
+  agencyLicense       String?
+  
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  
+  // Relationships
+  user                User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([identificationNo])
+  @@index([state])
+  @@map("user_profiles")
+}
+
+model BankingInfo {
+  id                String    @id @default(cuid())
+  userId            String    @unique
+  
+  // Malaysian Banking Details
+  bankName          String    // e.g., Maybank, CIMB, Public Bank
+  accountHolderName String
+  accountNumber     String    @unique
+  accountType       String    // Savings, Current
+  swiftCode         String?   // For international (rare)
+  
+  // Verification
+  isVerified        Boolean   @default(false)
+  verifiedAt        DateTime?
+  
+  // E-Wallet (Malaysia-specific)
+  ewalletProvider   String?   // TouchNGo, GrabPay, Boost, etc.
+  ewalletNumber     String?
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  
+  // Relationships
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([accountNumber])
+  @@map("banking_info")
+}
+
+// ============================================
+// AUTHENTICATION & SECURITY
+// ============================================
+
+model UserSession {
+  id              String    @id @default(cuid())
+  userId          String
+  token           String    @unique @db.VarChar(500)
+  refreshToken    String    @unique @db.VarChar(500)
+  ipAddress       String?
+  userAgent       String?   @db.Text
+  expiresAt       DateTime
+  createdAt       DateTime  @default(now())
+  
+  // Relationships
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("user_sessions")
+}
+
+model PasswordReset {
+  id              String    @id @default(cuid())
+  userId          String
+  token           String    @unique
+  expiresAt       DateTime
+  usedAt          DateTime?
+  createdAt       DateTime  @default(now())
+  
+  // Relationships
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([token])
+  @@index([userId])
+  @@map("password_resets")
+}
+
+// ============================================
+// PRINCIPALS & PRODUCTS
+// ============================================
+
+model Principal {
+  id                String          @id @default(cuid())
+  name              String          @unique
+  code              String          @unique  // e.g., "ALLIANZ", "PRUDENTIAL"
+  description       String?         @db.Text
+  
+  // Company Info (Malaysia)
+  companyRegNo      String?         // SSM Registration
+  licenseNo         String?         // Insurance license from BNM
+  
+  // Contact
+  contactPerson     String?
+  email             String
+  phone             String
+  website           String?
+  
+  // Address (Malaysia)
+  address           String?
+  city              String?
+  state             MalaysianState?
+  postcode          String?
+  
+  // Status
+  isActive          Boolean         @default(true)
+  
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  
+  // Relationships
+  products          Product[]
+  
+  @@index([code])
+  @@index([isActive])
+  @@map("principals")
+}
+
+model Product {
+  id                  String          @id @default(cuid())
+  principalId         String
+  
+  // Product Info
+  name                String
+  code                String          @unique
+  category            ProductCategory
+  description         String          @db.Text
+  features            Json?           // Array of features
+  
+  // Pricing (MYR)
+  basePrice           Decimal?        @db.Decimal(10, 2)
+  minPrice            Decimal?        @db.Decimal(10, 2)
+  maxPrice            Decimal?        @db.Decimal(10, 2)
+  currency            String          @default("MYR")
+  
+  // Coverage (for insurance)
+  coverageAmount      Decimal?        @db.Decimal(12, 2)
+  coverageDetails     Json?
+  
+  // Eligibility
+  minAge              Int?
+  maxAge              Int?
+  eligibilityRules    Json?           // Complex rules in JSON
+  
+  // Documents
+  brochureUrl         String?
+  termsUrl            String?
+  documentUrls        Json?           // Array of document URLs
+  
+  // Status
+  status              ProductStatus   @default(DRAFT)
+  publishedAt         DateTime?
+  
+  // SEO & Display
+  slug                String          @unique
+  thumbnailUrl        String?
+  imageUrls           Json?
+  tags                Json?           // Array of strings stored as JSON
+  
+  // Commission Configuration (Product-specific)
+  commissionEnabled   Boolean         @default(true)
+  baseCommissionRate  Decimal         @default(0) @db.Decimal(5, 2)  // Base commission percentage (0-100)
+  minCommissionRate   Decimal?        @db.Decimal(5, 2)  // Minimum commission percentage
+  maxCommissionRate   Decimal?        @db.Decimal(5, 2)  // Maximum commission percentage
+  maxTierLevel        Int             @default(3)  // 1-10 tiers for this product
+  
+  // Sorting
+  displayOrder        Int             @default(0)
+  isFeatured          Boolean         @default(false)
+  
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  
+  // Relationships
+  principal           Principal       @relation(fields: [principalId], references: [id])
+  commissionRates     CommissionRate[]  // Product-specific rates
+  transactions        Transaction[]
+  
+  @@index([principalId])
+  @@index([category])
+  @@index([status])
+  @@index([slug])
+  @@index([name])
+  @@map("products")
+}
+
+// ============================================
+// REFERRAL SYSTEM
+// ============================================
+
+model ReferralCode {
+  id              String          @id @default(cuid())
+  userId          String          @unique
+  code            String          @unique // e.g., "JOHN2024"
+  customUrl       String?         @unique // e.g., "myplatform.com/join/JOHN2024"
+  
+  // Stats
+  clickCount      Int             @default(0)
+  signupCount     Int             @default(0)
+  conversionRate  Decimal?        @db.Decimal(5, 2)
+  
+  isActive        Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  
+  // Relationships
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clicks          ReferralClick[]
+  
+  @@index([code])
+  @@index([userId])
+  @@map("referral_codes")
+}
+
+model ReferralClick {
+  id              String    @id @default(cuid())
+  referralCodeId  String
+  userId          String?   // If logged in
+  
+  // Tracking
+  ipAddress       String?
+  userAgent       String?   @db.Text
+  referer         String?
+  
+  // Location (Malaysia)
+  country         String?   @default("Malaysia")
+  state           String?
+  city            String?
+  
+  // Conversion
+  convertedToSignup Boolean @default(false)
+  convertedAt       DateTime?
+  
+  clickedAt       DateTime  @default(now())
+  
+  // Relationships
+  referralCode    ReferralCode @relation(fields: [referralCodeId], references: [id])
+  user            User?        @relation(fields: [userId], references: [id])
+  
+  @@index([referralCodeId])
+  @@index([userId])
+  @@index([clickedAt])
+  @@map("referral_clicks")
+}
+
+// ============================================
+// COMMISSION SYSTEM
+// ============================================
+
+model CommissionRate {
+  id                    String              @id @default(cuid())
+  productId             String              // Product-specific commission
+  
+  // Dynamic tier configuration
+  tierLevel             Int                 // 1, 2, 3, 4, 5, etc.
+  ratePercentage        Decimal             @db.Decimal(5, 2) // e.g., 5.00%
+  
+  // Optional: Fixed amount instead of percentage
+  fixedAmount           Decimal?            @db.Decimal(10, 2)
+  
+  // Conditions (optional)
+  minTransactionAmount  Decimal?            @db.Decimal(10, 2)
+  maxTransactionAmount  Decimal?            @db.Decimal(10, 2)
+  
+  // Validity period
+  effectiveFrom         DateTime            @default(now())
+  effectiveTo           DateTime?
+  isActive              Boolean             @default(true)
+  
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+  
+  // Relationships
+  product               Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
+  @@unique([productId, tierLevel]) // One rate per tier per product
+  @@index([productId])
+  @@index([tierLevel])
+  @@index([isActive])
+  @@map("commission_rates")
+}
+
+model Commission {
+  id                String            @id @default(cuid())
+  transactionId     String
+  userId            String            // Who receives this commission
+  
+  // Commission Details
+  tierLevel         Int               // Dynamic: 1, 2, 3, 4, 5, etc.
+  rate              Decimal           @db.Decimal(5, 2) // Percentage used
+  
+  // Amounts (MYR)
+  baseAmount        Decimal           @db.Decimal(10, 2) // Transaction amount
+  commissionAmount  Decimal           @db.Decimal(10, 2) // Earned amount
+  currency          String            @default("MYR")
+  
+  // Status
+  status            CommissionStatus  @default(PENDING)
+  approvedAt        DateTime?
+  approvedBy        String?
+  paidAt            DateTime?
+  
+  // Notes
+  remarks           String?           @db.Text
+  
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  
+  // Relationships
+  transaction       Transaction       @relation(fields: [transactionId], references: [id])
+  user              User              @relation(fields: [userId], references: [id])
+  
+  @@index([transactionId])
+  @@index([userId, status])
+  @@index([status])
+  @@index([tierLevel])
+  @@index([createdAt])
+  @@map("commissions")
+}
+
+// ============================================
+// TRANSACTIONS
+// ============================================
+
+model Transaction {
+  id                String            @id @default(cuid())
+  userId            String            // Buyer
+  productId         String
+  
+  // Transaction Details
+  transactionNo     String            @unique // e.g., "TXN-2024-001234"
+  
+  // Amounts (MYR)
+  amount            Decimal           @db.Decimal(10, 2)
+  tax               Decimal           @default(0) @db.Decimal(10, 2)
+  totalAmount       Decimal           @db.Decimal(10, 2)
+  currency          String            @default("MYR")
+  
+  // Payment
+  paymentMethod     PaymentMethod
+  paymentReference  String?           // Bank reference, TxID, etc.
+  paidAt            DateTime?
+  
+  // Status
+  status            TransactionStatus @default(PENDING)
+  
+  // Policy Details (for insurance)
+  policyNumber      String?           @unique
+  policyStartDate   DateTime?
+  policyEndDate     DateTime?
+  policyDocumentUrl String?
+  
+  // Additional Info
+  metadata          Json?             // Flexible for extra data
+  remarks           String?           @db.Text
+  
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  
+  // Relationships
+  user              User              @relation(fields: [userId], references: [id])
+  product           Product           @relation(fields: [productId], references: [id])
+  commissions       Commission[]
+  
+  @@index([userId])
+  @@index([productId])
+  @@index([transactionNo])
+  @@index([status])
+  @@index([createdAt])
+  @@map("transactions")
+}
+
+// ============================================
+// PAYOUT SYSTEM
+// ============================================
+
+model PayoutRequest {
+  id                String        @id @default(cuid())
+  userId            String
+  
+  // Request Details
+  requestNo         String        @unique // e.g., "PAYOUT-2024-001234"
+  amount            Decimal       @db.Decimal(10, 2)
+  currency          String        @default("MYR")
+  
+  // Banking
+  bankName          String
+  accountNumber     String
+  accountHolderName String
+  
+  // Status
+  status            PayoutStatus  @default(REQUESTED)
+  requestedAt       DateTime      @default(now())
+  approvedAt        DateTime?
+  approvedBy        String?
+  processedAt       DateTime?
+  completedAt       DateTime?
+  
+  // Payment Details
+  paymentReference  String?       // Bank transfer reference
+  paymentProof      String?       // URL to proof/receipt
+  
+  // Notes
+  remarks           String?       @db.Text
+  rejectionReason   String?       @db.Text
+  
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  
+  // Relationships
+  user              User          @relation(fields: [userId], references: [id])
+  
+  @@index([userId])
+  @@index([status])
+  @@index([requestedAt])
+  @@map("payout_requests")
+}
+
+// ============================================
+// NOTIFICATIONS
+// ============================================
+
+model Notification {
+  id              String              @id @default(cuid())
+  userId          String
+  
+  // Notification Content
+  type            NotificationType
+  title           String
+  message         String              @db.Text
+  
+  // Links
+  actionUrl       String?
+  imageUrl        String?
+  
+  // Status
+  status          NotificationStatus  @default(PENDING)
+  sentAt          DateTime?
+  readAt          DateTime?
+  
+  // Metadata
+  metadata        Json?
+  
+  createdAt       DateTime            @default(now())
+  
+  // Relationships
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId, status])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+// ============================================
+// SYSTEM & SETTINGS
+// ============================================
+
+model SystemSetting {
+  id              String    @id @default(cuid())
+  key             String    @unique
+  value           String    @db.Text
+  description     String?
+  dataType        String    @default("string") // string, number, boolean, json
+  isPublic        Boolean   @default(false)
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@index([key])
+  @@map("system_settings")
+}
+
+model AuditLog {
+  id              String    @id @default(cuid())
+  userId          String?
+  
+  // Action Details
+  action          String    // e.g., "USER_LOGIN", "COMMISSION_APPROVED"
+  entity          String?   // e.g., "User", "Commission"
+  entityId        String?
+  
+  // Request Info
+  ipAddress       String?
+  userAgent       String?   @db.Text
+  
+  // Changes
+  oldValues       Json?
+  newValues       Json?
+  
+  // Additional
+  metadata        Json?
+  
+  createdAt       DateTime  @default(now())
+  
+  // Relationships
+  user            User?     @relation(fields: [userId], references: [id])
+  
+  @@index([userId])
+  @@index([action])
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ============================================
+// EMAIL & SMS TEMPLATES
+// ============================================
+
+model EmailTemplate {
+  id              String    @id @default(cuid())
+  name            String    @unique
+  subject         String
+  body            String    @db.Text // HTML content
+  
+  // Variables available in template
+  variables       Json?     // e.g., ["userName", "amount", "date"]
+  
+  isActive        Boolean   @default(true)
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@index([name])
+  @@map("email_templates")
+}
+
+model SmsTemplate {
+  id              String    @id @default(cuid())
+  name            String    @unique
+  content         String    @db.Text
+  
+  // Variables available in template
+  variables       Json?
+  
+  isActive        Boolean   @default(true)
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@index([name])
+  @@map("sms_templates")
+}

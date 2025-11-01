@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - Insurance Affiliate Platform</title>
+    <link rel="stylesheet" href="/css/register.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .welcome-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+        }
+        .welcome-card {
+            background: white;
+            padding: 4rem 3rem;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+        .welcome-icon {
+            width: 100px;
+            height: 100px;
+            background: var(--success);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            margin: 0 auto 2rem;
+        }
+        .welcome-card h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+        .welcome-card p {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+        .next-steps {
+            background: var(--bg-light);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            text-align: left;
+        }
+        .next-steps h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .step-number {
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .step-content {
+            flex: 1;
+        }
+        .step-content h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+        .step-content p {
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        .action-buttons .btn {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="welcome-container">
+        <div class="welcome-card">
+            <div class="welcome-icon">🎉</div>
+            <h1>Welcome Aboard!</h1>
+            <p>Your account has been successfully created. You're now part of our affiliate program!</p>
+
+            <div class="next-steps">
+                <h3>Next Steps to Get Started:</h3>
+                
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Complete Your Profile</h4>
+                        <p>Add your personal details, ID verification, and banking information.</p>
+                    </div>
+                </div>
+
+                <div class="step-item">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Get Your Referral Link</h4>
+                        <p>Access your unique referral code and marketing materials.</p>
+                    </div>
+                </div>
+
+                <div class="step-item">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Start Promoting</h4>
+                        <p>Share your link and start earning 15-30% commissions on every sale!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <a href="/complete-profile" class="btn btn-primary btn-large">Complete Profile</a>
+                <a href="/dashboard" class="btn btn-primary btn-large" style="background: #6b7280;">View Dashboard</a>
+            </div>
+
+            <p style="margin-top: 2rem; font-size: 0.9rem;">
+                Need help? <a href="/contact" style="color: var(--primary); font-weight: 600;">Contact Support</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is authenticated
+        const accessToken = localStorage.getItem('accessToken');
+        if (!accessToken) {
+            // No token found, redirect to login
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+</html>
