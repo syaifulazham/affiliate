@@ -4,14 +4,17 @@ import { useAuthStore } from '../store/authStore';
 import { 
   LayoutDashboard, 
   Building2,
-  Package, 
+  Package,
+  ShoppingCart,
   Users, 
+  UserCog,
   DollarSign, 
   Settings,
   LogOut,
   Menu,
   X,
-  Bell
+  Bell,
+  FileText
 } from 'lucide-react';
 import '../styles/AdminLayout.css';
 
@@ -31,9 +34,12 @@ const AdminLayout: React.FC = () => {
 
   const menuItems = [
     { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+    { path: '/quotations', icon: FileText, label: 'Quotation Requests' },
+    { path: '/orders', icon: ShoppingCart, label: 'Orders' },
     { path: '/principals', icon: Building2, label: 'Principals' },
     { path: '/products', icon: Package, label: 'Products' },
-    { path: '/users', icon: Users, label: 'Users' },
+    { path: '/members', icon: Users, label: 'Members' },
+    { path: '/users', icon: UserCog, label: 'Users' },
     { path: '/commissions', icon: DollarSign, label: 'Commissions' },
     { path: '/settings', icon: Settings, label: 'Settings' },
   ];

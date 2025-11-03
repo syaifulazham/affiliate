@@ -12,11 +12,24 @@ router.post('/logout', authController.logout.bind(authController));
 router.post('/refresh', authController.refresh.bind(authController));
 
 // Google OAuth routes
-router.get('/google',
-  passport.authenticate('google', {
-    scope: ['profile', 'email']
-  })
-);
+router.get('/google', (req, res, next) => {
+  // Get referral code from query parameter
+  const referralCode = req.query.ref as string;
+  
+  // Store in session or pass via state parameter
+  if (referralCode) {
+    // Encode referral code in state to pass through OAuth flow
+    const state = Buffer.from(JSON.stringify({ ref: referralCode })).toString('base64');
+    passport.authenticate('google', {
+      scope: ['profile', 'email'],
+      state: state
+    })(req, res, next);
+  } else {
+    passport.authenticate('google', {
+      scope: ['profile', 'email']
+    })(req, res, next);
+  }
+});
 
 router.get('/google/callback',
   passport.authenticate('google', { session: false, failureRedirect: '/login?error=oauth_failed' }),
@@ -37,11 +50,24 @@ router.get('/google/callback',
 );
 
 // Facebook OAuth routes
-router.get('/facebook',
-  passport.authenticate('facebook', {
-    scope: ['email']
-  })
-);
+router.get('/facebook', (req, res, next) => {
+  // Get referral code from query parameter
+  const referralCode = req.query.ref as string;
+  
+  // Store in session or pass via state parameter
+  if (referralCode) {
+    // Encode referral code in state to pass through OAuth flow
+    const state = Buffer.from(JSON.stringify({ ref: referralCode })).toString('base64');
+    passport.authenticate('facebook', {
+      scope: ['email'],
+      state: state
+    })(req, res, next);
+  } else {
+    passport.authenticate('facebook', {
+      scope: ['email']
+    })(req, res, next);
+  }
+});
 
 router.get('/facebook/callback',
   passport.authenticate('facebook', { session: false, failureRedirect: '/login?error=oauth_failed' }),

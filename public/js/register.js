@@ -8,6 +8,18 @@ const registerForm = document.getElementById('registerForm');
 const loadingOverlay = document.getElementById('loadingOverlay');
 const successMessage = document.getElementById('successMessage');
 
+// Get referral code from URL parameter
+const urlParams = new URLSearchParams(window.location.search);
+const refCode = urlParams.get('ref');
+if (refCode) {
+    const referralInput = document.getElementById('referralCode');
+    if (referralInput) {
+        referralInput.value = refCode.toUpperCase();
+        referralInput.readOnly = true; // Make it read-only when coming from URL
+        referralInput.style.backgroundColor = '#f3f4f6'; // Visual indicator
+    }
+}
+
 // Password validation
 function validatePassword(password) {
     const minLength = 8;
@@ -207,9 +219,19 @@ document.getElementById('confirmPassword').addEventListener('blur', function() {
 
 // OAuth button handlers
 document.querySelector('.btn-google').addEventListener('click', () => {
-    window.location.href = `${API_URL}/auth/google`;
+    // Include referral code in OAuth URL if present
+    const referralCode = document.getElementById('referralCode').value.trim();
+    const oauthUrl = referralCode 
+        ? `${API_URL}/auth/google?ref=${encodeURIComponent(referralCode)}`
+        : `${API_URL}/auth/google`;
+    window.location.href = oauthUrl;
 });
 
 document.querySelector('.btn-facebook').addEventListener('click', () => {
-    window.location.href = `${API_URL}/auth/facebook`;
+    // Include referral code in OAuth URL if present
+    const referralCode = document.getElementById('referralCode').value.trim();
+    const oauthUrl = referralCode 
+        ? `${API_URL}/auth/facebook?ref=${encodeURIComponent(referralCode)}`
+        : `${API_URL}/auth/facebook`;
+    window.location.href = oauthUrl;
 });

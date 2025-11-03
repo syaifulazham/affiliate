@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { Edit2, Trash2 } from 'lucide-react';
+import { Edit2, Trash2, Settings, DollarSign } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useProducts, ProductFormData } from '../hooks/useProducts';
 import { usePrincipals } from '../hooks/usePrincipals';
 import { useToast } from '../components/Toast';
 import CommissionConfigModal from '../components/CommissionConfigModal';
+import CustomFieldsModal from '../components/CustomFieldsModal';
+import { apiService } from '../services/api';
 import '../styles/AdminPages.css';
 
 const ProductsPage: React.FC = () => {
@@ -14,6 +16,7 @@ const ProductsPage: React.FC = () => {
   const { principals } = usePrincipals();
   const [showModal, setShowModal] = useState(false);
   const [showCommissionModal, setShowCommissionModal] = useState(false);
+  const [showCustomFieldsModal, setShowCustomFieldsModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; name: string } | null>(null);
@@ -106,6 +109,23 @@ const ProductsPage: React.FC = () => {
   const handleConfigureCommission = (product: any) => {
     setSelectedProduct(product);
     setShowCommissionModal(true);
+  };
+
+  const handleConfigureCustomFields = (product: any) => {
+    setSelectedProduct(product);
+    setShowCustomFieldsModal(true);
+  };
+
+  const handleSaveCustomFields = async (fields: any[]) => {
+    try {
+      await apiService.updateProductCustomFields(selectedProduct.id, fields);
+      toast.success('Product requirements updated successfully');
+      setShowCustomFieldsModal(false);
+      fetchProducts();
+    } catch (error) {
+      toast.error('Failed to update product requirements');
+      console.error('Error updating custom fields:', error);
+    }
   };
 
   const handleCommissionSaved = () => {
@@ -232,11 +252,20 @@ const ProductsPage: React.FC = () => {
                     <td>
                       <div className="action-buttons">
                         <button
-                          className="btn-small btn-primary"
+                          className="btn-icon"
+                          style={{ background: '#dbeafe', color: '#2563eb' }}
                           onClick={() => handleConfigureCommission(product)}
                           title="Configure Commission Tiers"
                         >
-                          Commission
+                          <DollarSign size={16} />
+                        </button>
+                        <button
+                          className="btn-icon"
+                          style={{ background: '#e0e7ff', color: '#6366f1' }}
+                          onClick={() => handleConfigureCustomFields(product)}
+                          title="Configure Product Requirements"
+                        >
+                          <Settings size={16} />
                         </button>
                         <button
                           className="btn-icon btn-icon-edit"
@@ -419,6 +448,20 @@ const ProductsPage: React.FC = () => {
             setSelectedProduct(null);
           }}
           onSave={handleCommissionSaved}
+        />
+      )}
+
+      {/* Custom Fields Configuration Modal */}
+      {showCustomFieldsModal && selectedProduct && (
+        <CustomFieldsModal
+          productId={selectedProduct.id}
+          productName={selectedProduct.name}
+          existingFields={selectedProduct.customFields || []}
+          onClose={() => {
+            setShowCustomFieldsModal(false);
+            setSelectedProduct(null);
+          }}
+          onSave={handleSaveCustomFields}
         />
       )}
 

@@ -200,6 +200,11 @@ class ApiService {
     return response.data;
   }
 
+  async updateProductCustomFields(id: string, customFields: any[]) {
+    const response = await this.api.put(`/admin/products/${id}/custom-fields`, { customFields });
+    return response.data;
+  }
+
   // Commission Rate endpoints
   async getCommissionRates(productId: string) {
     const response = await this.api.get(`/admin/products/${productId}/commission-rates`);
@@ -226,6 +231,87 @@ class ApiService {
     const response = await this.api.get('/admin/dashboard/activity', {
       params: { limit }
     });
+    return response.data;
+  }
+
+  // Members endpoints
+  async getAllMembers(params?: { page?: number; limit?: number; status?: string; search?: string }) {
+    const response = await this.api.get('/admin/members', { params });
+    return response.data;
+  }
+
+  async getMemberById(memberId: string) {
+    const response = await this.api.get(`/admin/members/${memberId}`);
+    return response.data;
+  }
+
+  // Network endpoints
+  async getMemberNetwork(memberId: string, uplineDepth?: number, downlineDepth?: number) {
+    const response = await this.api.get(`/admin/members/${memberId}/network`, {
+      params: { uplineDepth, downlineDepth }
+    });
+    return response.data;
+  }
+
+  async getNetworkUpline() {
+    const response = await this.api.get('/network/upline');
+    return response.data;
+  }
+
+  async getNetworkDownline(includeIndirect?: boolean) {
+    const response = await this.api.get('/network/downline', {
+      params: { includeIndirect }
+    });
+    return response.data;
+  }
+
+  async getNetworkTree(maxDepth?: number) {
+    const response = await this.api.get('/network/tree', {
+      params: { maxDepth }
+    });
+    return response.data;
+  }
+
+  async getNetworkStats() {
+    const response = await this.api.get('/network/stats');
+    return response.data;
+  }
+
+  // Admin Users endpoints
+  async getAllAdminUsers(params?: { page?: number; limit?: number; role?: string; status?: string; search?: string }) {
+    const response = await this.api.get('/admin/users', { params });
+    return response.data;
+  }
+
+  async getUserById(userId: string) {
+    const response = await this.api.get(`/admin/users/${userId}`);
+    return response.data;
+  }
+
+  async createAdminUser(userData: {
+    email: string;
+    phone: string;
+    password: string;
+    role: string;
+    firstName: string;
+    lastName: string;
+    identificationNo: string;
+    address1?: string;
+    city?: string;
+    state?: string;
+    postcode?: string;
+  }) {
+    const response = await this.api.post('/admin/users', userData);
+    return response.data;
+  }
+
+  async updateUserStatus(userId: string, status: string) {
+    const response = await this.api.patch(`/admin/users/${userId}/status`, { status });
+    return response.data;
+  }
+
+  async deleteUser(userId: string) {
+    const response = await this.api.delete(`/admin/users/${userId}`);
     return response.data;
   }
 

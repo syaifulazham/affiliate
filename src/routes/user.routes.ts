@@ -12,4 +12,8 @@ router.get('/profile', userController.getProfile.bind(userController));
 router.put('/complete-profile', userController.completeProfile.bind(userController));
 router.get('/dashboard-stats', userController.getDashboardStats.bind(userController));
 
+// Products routes for affiliate members
+router.get('/products', userController.getProducts.bind(userController));
+router.get('/principals', userController.getPrincipals.bind(userController));
+
 export default router;

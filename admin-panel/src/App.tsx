@@ -6,9 +6,14 @@ import { ToastProvider } from './components/Toast';
 import AdminLayout from './components/AdminLayout';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
+import QuotationsPage from './pages/QuotationsPage';
+import OrdersPage from './pages/OrdersPage';
 import PrincipalsPage from './pages/PrincipalsPage';
 import ProductsPage from './pages/ProductsPage';
 import SimulationPage from './pages/SimulationPage';
+import MembersPage from './pages/MembersPage';
+import MemberNetworkPage from './pages/MemberNetworkPage';
+import UsersPage from './pages/UsersPage';
 
 // Protected Route Component
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -45,10 +50,14 @@ function App() {
             }
           >
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/quotations" element={<QuotationsPage />} />
+            <Route path="/orders" element={<OrdersPage />} />
             <Route path="/principals" element={<PrincipalsPage />} />
             <Route path="/products" element={<ProductsPage />} />
             <Route path="/simulation/:productId" element={<SimulationPage />} />
-            <Route path="/users" element={<div style={{padding: '2rem'}}>Users Page - Coming Soon</div>} />
+            <Route path="/members" element={<MembersPage />} />
+            <Route path="/members/:memberId/network" element={<MemberNetworkPage />} />
+            <Route path="/users" element={<UsersPage />} />
             <Route path="/commissions" element={<div style={{padding: '2rem'}}>Commissions Page - Coming Soon</div>} />
             <Route path="/settings" element={<div style={{padding: '2rem'}}>Settings Page - Coming Soon</div>} />
           </Route>

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get a Quote - Insurance Affiliate Platform</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>🛡️ InsureAffiliates</h1>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item">
+                <span class="icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="/products" class="nav-item active">
+                <span class="icon">📦</span>
+                <span>Products</span>
+            </a>
+            <a href="/referrals" class="nav-item">
+                <span class="icon">👥</span>
+                <span>Referrals</span>
+            </a>
+            <a href="/commissions" class="nav-item">
+                <span class="icon">💰</span>
+                <span>Commissions</span>
+            </a>
+            <a href="/marketing" class="nav-item">
+                <span class="icon">📢</span>
+                <span>Marketing</span>
+            </a>
+            <a href="/profile" class="nav-item">
+                <span class="icon">👤</span>
+                <span>Profile</span>
+            </a>
+            <a href="/settings" class="nav-item">
+                <span class="icon">⚙️</span>
+                <span>Settings</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <button id="logoutBtn" class="logout-btn">
+                <span class="icon">🚪</span>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="topbar-left">
+                <button onclick="window.location.href='/products'" style="background: none; border: none; color: #6b7280; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; padding: 0.5rem;">
+                    <span>←</span>
+                    <span>Back to Products</span>
+                </button>
+            </div>
+            <div class="top-bar-actions">
+                <button class="notification-btn">
+                    <span class="icon">🔔</span>
+                    <span class="badge">3</span>
+                </button>
+                <div class="user-menu">
+                    <img src="https://ui-avatars.com/api/?name=User&background=0284c7&color=fff" alt="User" class="avatar">
+                    <div class="user-info">
+                        <span class="user-name" id="userName">Loading...</span>
+                        <span class="user-role">Affiliate Member</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Quote Content -->
+        <div class="dashboard-content">
+            <!-- Page Header -->
+            <div class="page-header" style="margin-bottom: 2rem;">
+                <h1 style="font-size: 1.875rem; font-weight: 700; color: #111827; margin-bottom: 0.5rem;" id="pageTitle">
+                    Get a Quote
+                </h1>
+                <p style="color: #6b7280; font-size: 0.875rem;">
+                    Fill in your details to get a personalized insurance quote
+                </p>
+            </div>
+
+            <!-- Quote Form -->
+            <div style="max-width: 800px;">
+                <div style="background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                    <!-- Product Info Card -->
+                    <div id="productInfo" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem;" id="productName">
+                                    Loading...
+                                </h3>
+                                <p style="opacity: 0.9; font-size: 0.875rem;" id="principalName">-</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <p style="font-size: 0.75rem; opacity: 0.8; margin-bottom: 0.25rem;">Commission</p>
+                                <p style="font-size: 1.5rem; font-weight: 700;" id="commissionRate">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Form -->
+                    <form id="quoteForm">
+                        <div id="formFields">
+                            <!-- Fields will be dynamically inserted here -->
+                        </div>
+
+                        <!-- Default Personal Information Section -->
+                        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #f3f4f6;">
+                            <h4 style="font-size: 1.125rem; font-weight: 600; color: #111827; margin-bottom: 1.5rem;">
+                                Personal Information
+                            </h4>
+                            
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
+                                <div class="form-group">
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #374151; margin-bottom: 0.5rem;">
+                                        Full Name *
+                                    </label>
+                                    <input type="text" id="fullName" required 
+                                           style="width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.875rem;">
+                                </div>
+
+                                <div class="form-group">
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #374151; margin-bottom: 0.5rem;">
+                                        Email *
+                                    </label>
+                                    <input type="email" id="email" required 
+                                           style="width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.875rem;">
+                                </div>
+
+                                <div class="form-group">
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #374151; margin-bottom: 0.5rem;">
+                                        Phone Number *
+                                    </label>
+                                    <input type="tel" id="phone" required 
+                                           style="width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.875rem;"
+                                           placeholder="+60123456789">
+                                </div>
+
+                                <div class="form-group">
+                                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #374151; margin-bottom: 0.5rem;">
+                                        IC Number *
+                                    </label>
+                                    <input type="text" id="icNumber" required 
+                                           style="width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.875rem;"
+                                           placeholder="XXXXXX-XX-XXXX">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                            <button type="button" onclick="window.location.href='/products'" 
+                                    style="padding: 0.75rem 1.5rem; background: white; border: 1px solid #d1d5db; border-radius: 8px; font-weight: 600; cursor: pointer; transition: background 0.2s;">
+                                Cancel
+                            </button>
+                            <button type="submit" 
+                                    style="padding: 0.75rem 2rem; background: #10b981; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: background 0.2s;">
+                                Get Quote
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Auth check
+        const token = localStorage.getItem('accessToken');
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        // Set up auth header
+        const headers = {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        };
+
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('productId');
+        const productName = urlParams.get('productName');
+
+        if (!productId) {
+            alert('No product selected');
+            window.location.href = '/products';
+        }
+
+        // Parse JWT token
+        function parseJwt(token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonPayload);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // Load user profile
+        fetch('/api/user/profile', { headers })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.data.profile) {
+                    const profile = data.data.profile;
+                    document.getElementById('userName').textContent = 
+                        `${profile.firstName} ${profile.lastName}`;
+                    // Pre-fill form with user data
+                    document.getElementById('fullName').value = `${profile.firstName} ${profile.lastName}`;
+                    document.getElementById('email').value = parseJwt(token)?.email || '';
+                    document.getElementById('icNumber').value = profile.identificationNo || '';
+                } else {
+                    document.getElementById('userName').textContent = 
+                        parseJwt(token)?.email?.split('@')[0] || 'User';
+                }
+            })
+            .catch(err => {
+                console.error('Error loading profile:', err);
+                document.getElementById('userName').textContent = 
+                    parseJwt(token)?.email?.split('@')[0] || 'User';
+            });
+
+        // Load product details
+        fetch(`/api/user/products`, { headers })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    const product = data.data.find(p => p.id === productId);
+                    if (product) {
+                        document.getElementById('productName').textContent = product.name;
+                        document.getElementById('principalName').textContent = product.principal?.name || '';
+                        const t0Rate = product.commissionRates && product.commissionRates[0] ? product.commissionRates[0].ratePercentage : product.baseCommissionRate || 0;
+                        document.getElementById('commissionRate').textContent = `${t0Rate}%`;
+                        document.getElementById('pageTitle').textContent = `Get a Quote - ${product.name}`;
+                        
+                        // Load custom fields if available
+                        if (product.customFields && product.customFields.length > 0) {
+                            renderCustomFields(product.customFields);
+                        }
+                    } else {
+                        alert('Product not found');
+                        window.location.href = '/products';
+                    }
+                }
+            })
+            .catch(err => {
+                console.error('Error loading product:', err);
+            });
+
+        // Render custom fields dynamically
+        function renderCustomFields(fields) {
+            const container = document.getElementById('formFields');
+            if (!fields || fields.length === 0) return;
+
+            const html = `
+                <div style="margin-bottom: 2rem;">
+                    <h4 style="font-size: 1.125rem; font-weight: 600; color: #111827; margin-bottom: 1.5rem;">
+                        Product Requirements
+                    </h4>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
+                        ${fields.map(field => renderField(field)).join('')}
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function renderField(field) {
+            const isRequired = field.required ? '*' : '';
+            const requiredAttr = field.required ? 'required' : '';
+            const placeholder = field.placeholder || '';
+
+            let inputHtml = '';
+
+            switch (field.type) {
+                case 'text':
+                case 'email':
+                case 'tel':
+                case 'number':
+                case 'date':
+                    inputHtml = `<input type="${field.type}" name="${field.name}" ${requiredAttr} 
+                                        placeholder="${placeholder}"
+                                        style="width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.875rem;">`;
+                    break;
+                
+                case 'textarea':
+                    inputHtml = `<textarea name="${field.name}" ${requiredAttr} 
+                                          placeholder="${placeholder}"
+                                          style="width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.875rem; min-height: 80px;"></textarea>`;
+                    break;
+                
+                case 'select':
+                    inputHtml = `<select name="${field.name}" ${requiredAttr} 
+                                        style="width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.875rem;">
+                        <option value="">Select ${field.label}</option>
+                        ${(field.options || []).map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                    </select>`;
+                    break;
+                
+                case 'radio':
+                    inputHtml = `<div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        ${(field.options || []).map((opt, idx) => `
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="radio" name="${field.name}" value="${opt}" ${idx === 0 && field.required ? 'required' : ''}>
+                                <span style="font-size: 0.875rem;">${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>`;
+                    break;
+                
+                case 'toggle':
+                    inputHtml = `<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        ${(field.options || []).map((opt, idx) => `
+                            <button type="button" class="toggle-btn" data-field="${field.name}" data-value="${opt}" 
+                                    style="padding: 0.5rem 1rem; border: 1px solid #d1d5db; border-radius: 8px; background: white; cursor: pointer; font-size: 0.875rem; transition: all 0.2s;"
+                                    onclick="selectToggle(this, '${field.name}')">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                        <input type="hidden" name="${field.name}" ${requiredAttr}>
+                    </div>`;
+                    break;
+                
+                case 'checkbox':
+                    inputHtml = `<label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" name="${field.name}" value="true">
+                        <span style="font-size: 0.875rem;">${field.placeholder || field.label}</span>
+                    </label>`;
+                    break;
+                
+                default:
+                    inputHtml = `<input type="text" name="${field.name}" ${requiredAttr} 
+                                        placeholder="${placeholder}"
+                                        style="width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.875rem;">`;
+            }
+
+            return `
+                <div class="form-group">
+                    <label style="display: block; font-size: 0.875rem; font-weight: 600; color: #374151; margin-bottom: 0.5rem;">
+                        ${field.label} ${isRequired}
+                    </label>
+                    ${inputHtml}
+                </div>
+            `;
+        }
+
+        // Toggle button selection
+        function selectToggle(button, fieldName) {
+            // Deselect all buttons in the same group
+            const buttons = document.querySelectorAll(`[data-field="${fieldName}"]`);
+            buttons.forEach(btn => {
+                btn.style.background = 'white';
+                btn.style.borderColor = '#d1d5db';
+                btn.style.color = '#374151';
+            });
+
+            // Select clicked button
+            button.style.background = '#0284c7';
+            button.style.borderColor = '#0284c7';
+            button.style.color = 'white';
+
+            // Update hidden input value
+            const hiddenInput = document.querySelector(`input[name="${fieldName}"][type="hidden"]`);
+            if (hiddenInput) {
+                hiddenInput.value = button.dataset.value;
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('quoteForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const data = {
+                productId,
+                fullName: formData.get('fullName'),
+                email: formData.get('email'),
+                phone: formData.get('phone'),
+                icNumber: formData.get('icNumber'),
+                customFields: {}
+            };
+
+            // Collect custom fields
+            const formFieldsContainer = document.getElementById('formFields');
+            if (formFieldsContainer) {
+                formFieldsContainer.querySelectorAll('input, select, textarea').forEach(input => {
+                    if (input.name && input.name !== 'fullName' && input.name !== 'email' && input.name !== 'phone' && input.name !== 'icNumber') {
+                        if (input.type === 'checkbox') {
+                            data.customFields[input.name] = input.checked;
+                        } else {
+                            data.customFields[input.name] = input.value;
+                        }
+                    }
+                });
+            }
+
+            console.log('Quote Request:', data);
+            
+            // Show success message
+            alert('✅ Quote request submitted successfully!\n\nOur team will contact you shortly with your personalized quote.\n\nThank you for your interest!');
+            
+            // Redirect to products page
+            window.location.href = '/products';
+        });
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('accessToken');
+                window.location.href = '/login';
+            }
+        });
+    </script>
+</body>
+</html>

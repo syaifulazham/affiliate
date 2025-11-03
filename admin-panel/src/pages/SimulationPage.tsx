@@ -348,13 +348,15 @@ const SimulationPage: React.FC = () => {
   };
   
   // Generate 6 scenarios: current + 5 rows with 10% growth each
-  const generateScenarios = () => {
-    const scenarios = [];
+  const generateScenarios = (): number[] => {
+    const scenarios: number[] = [];
     let currentValue = config.directChildren;
     
     for (let i = 0; i < 6; i++) {
-      // Round to nearest whole number for realistic discrete values
-      scenarios.push(Math.round(currentValue));
+      const rounded = Math.ceil(currentValue);
+      // Ensure at least +1 from previous scenario
+      const nextValue: number = i > 0 ? Math.max(rounded, scenarios[i - 1] + 1) : rounded;
+      scenarios.push(nextValue);
       currentValue = currentValue * 1.1; // 10% growth for next row
     }
     
@@ -433,7 +435,7 @@ const SimulationPage: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label>Direct Children per Member</label>
+              <label>Direct downline per member</label>
               <input
                 type="number"
                 value={config.directChildren}
@@ -525,7 +527,7 @@ const SimulationPage: React.FC = () => {
             <table className="growth-projection-table">
               <thead>
                 <tr>
-                  <th>Direct Children<br/>Per Member</th>
+                  <th>Direct downline<br/>per member</th>
                   <th>Total Referrals</th>
                   {[...Array(config.tierLevels)].map((_, i) => (
                     <th key={i}>
@@ -593,7 +595,7 @@ const SimulationPage: React.FC = () => {
               <ul>
                 <li><strong>Row 1 (Current):</strong> Based on your current configuration</li>
                 <li><strong>Rows 2-6:</strong> Progressive 10% growth scenarios (approximate incremental improvement)</li>
-                <li><strong>Direct Children Per Member:</strong> Number of people each member recruits (rounded to whole numbers)</li>
+                <li><strong>Direct downline per member:</strong> Number of people each member recruits (rounded to whole numbers)</li>
                 <li><strong>Sales Per Member:</strong> Average products sold per member = {config.salesPerMember} (includes own renewal + sales to non-members)</li>
                 <li><strong>Total Referrals:</strong> Everyone in your network (excluding you)</li>
                 <li><strong>Root (Own Sales):</strong> <span style={{ color: '#92400e', fontWeight: 600 }}>Your commission</span> from own direct sales (self-purchase + direct non-member sales)</li>

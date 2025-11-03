@@ -38,9 +38,32 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
         clientID: process.env.GOOGLE_CLIENT_ID,
         clientSecret: process.env.GOOGLE_CLIENT_SECRET,
         callbackURL: process.env.GOOGLE_CALLBACK_URL || 'http://localhost:3000/api/auth/google/callback',
+        passReqToCallback: true, // Enable request in callback
       },
-      async (accessToken, refreshToken, profile, done) => {
+      async (req: any, accessToken, refreshToken, profile, done) => {
         try {
+          // Extract referral code from state parameter
+          let referralCode: string | undefined;
+          const state = req.query?.state;
+          if (state) {
+            try {
+              const decoded = JSON.parse(Buffer.from(state, 'base64').toString());
+              referralCode = decoded.ref;
+            } catch (e) {
+              // Invalid state, ignore
+            }
+          }
+
+          // Validate referral code if provided
+          let referrerUserId: string | undefined;
+          if (referralCode) {
+            const referrer = await prisma.referralCode.findUnique({
+              where: { code: referralCode }
+            });
+            if (referrer) {
+              referrerUserId = referrer.userId;
+            }
+          }
           // Check if user exists
           let user = await prisma.user.findUnique({
             where: { email: profile.emails?.[0].value.toLowerCase() },
@@ -99,6 +122,7 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
               role: 'AFFILIATE_MEMBER',
               status: 'PENDING_VERIFICATION',
               password: '', // No password for OAuth users
+              referredById: referrerUserId, // Link to referrer if provided
               profile: {
                 create: {
                   firstName,
@@ -139,9 +163,32 @@ if (process.env.FACEBOOK_APP_ID && process.env.FACEBOOK_APP_SECRET) {
         clientSecret: process.env.FACEBOOK_APP_SECRET,
         callbackURL: process.env.FACEBOOK_CALLBACK_URL || 'http://localhost:3000/api/auth/facebook/callback',
         profileFields: ['id', 'emails', 'name'],
+        passReqToCallback: true, // Enable request in callback
       },
-      async (accessToken, refreshToken, profile, done) => {
+      async (req: any, accessToken, refreshToken, profile, done) => {
         try {
+          // Extract referral code from state parameter
+          let referralCode: string | undefined;
+          const state = req.query?.state;
+          if (state) {
+            try {
+              const decoded = JSON.parse(Buffer.from(state, 'base64').toString());
+              referralCode = decoded.ref;
+            } catch (e) {
+              // Invalid state, ignore
+            }
+          }
+
+          // Validate referral code if provided
+          let referrerUserId: string | undefined;
+          if (referralCode) {
+            const referrer = await prisma.referralCode.findUnique({
+              where: { code: referralCode }
+            });
+            if (referrer) {
+              referrerUserId = referrer.userId;
+            }
+          }
           // Check if user exists
           let user = await prisma.user.findUnique({
             where: { email: profile.emails?.[0].value.toLowerCase() },
@@ -199,6 +246,7 @@ if (process.env.FACEBOOK_APP_ID && process.env.FACEBOOK_APP_SECRET) {
               role: 'AFFILIATE_MEMBER',
               status: 'PENDING_VERIFICATION',
               password: '', // No password for OAuth users
+              referredById: referrerUserId, // Link to referrer if provided
               profile: {
                 create: {
                   firstName,

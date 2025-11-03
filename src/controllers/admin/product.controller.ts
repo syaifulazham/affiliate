@@ -368,6 +368,66 @@ export class ProductController {
       });
     }
   }
+
+  // Update product custom fields configuration
+  async updateCustomFields(req: Request, res: Response) {
+    try {
+      const { id } = req.params;
+      const { customFields } = req.body;
+
+      // Validate custom fields structure
+      if (!Array.isArray(customFields)) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'INVALID_DATA',
+            message: 'Custom fields must be an array'
+          }
+        });
+      }
+
+      // Validate each field configuration
+      for (const field of customFields) {
+        if (!field.name || !field.label || !field.type) {
+          return res.status(400).json({
+            success: false,
+            error: {
+              code: 'INVALID_FIELD',
+              message: 'Each field must have name, label, and type'
+            }
+          });
+        }
+      }
+
+      const product = await prisma.product.update({
+        where: { id },
+        data: { customFields },
+        include: {
+          principal: {
+            select: {
+              name: true,
+              code: true
+            }
+          }
+        }
+      });
+
+      return res.json({
+        success: true,
+        data: product,
+        message: 'Product custom fields updated successfully'
+      });
+    } catch (error) {
+      console.error('❌ Update custom fields error:', error);
+      return res.status(500).json({
+        success: false,
+        error: {
+          code: 'SERVER_ERROR',
+          message: 'An error occurred while updating custom fields'
+        }
+      });
+    }
+  }
 }
 
 export const productController = new ProductController();

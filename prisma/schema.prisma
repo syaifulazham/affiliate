@@ -19,6 +19,7 @@ datasource db {
 enum UserRole {
   SUPER_ADMIN      // Full platform control
   AGENCY_ADMIN     // Manages agency, principals, products, affiliates
+  STAFF            // Process orders and handle operations
   AFFILIATE_MEMBER // Promotes products and earns commissions
   VIEWER           // Read-only access for reports
 }
@@ -367,6 +368,9 @@ model Product {
   minAge              Int?
   maxAge              Int?
   eligibilityRules    Json?           // Complex rules in JSON
+  
+  // Custom Fields (Product-specific requirements)
+  customFields        Json?           // Array of field configurations for customer input
   
   // Documents
   brochureUrl         String?

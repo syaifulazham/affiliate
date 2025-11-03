@@ -178,13 +178,13 @@ export class AuthController {
         });
       }
 
-      // Check if user is active
-      if (user.status !== 'ACTIVE') {
+      // Check if user is active (allow PENDING_VERIFICATION to login but redirect to profile completion)
+      if (user.status === 'SUSPENDED' || user.status === 'INACTIVE') {
         return res.status(403).json({
           success: false,
           error: {
             code: 'ACCOUNT_INACTIVE',
-            message: 'Account is not active'
+            message: 'Your account has been suspended. Please contact support.'
           }
         });
       }

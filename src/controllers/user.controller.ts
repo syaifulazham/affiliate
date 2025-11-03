@@ -178,6 +178,88 @@ export class UserController {
       });
     }
   }
+
+  async getProducts(req: Request, res: Response) {
+    try {
+      const { category, principalId, search } = req.query;
+
+      const products = await prisma.product.findMany({
+        where: {
+          status: 'ACTIVE',
+          ...(category && { category: category as string }),
+          ...(principalId && { principalId: principalId as string }),
+          ...(search && {
+            OR: [
+              { name: { contains: search as string } },
+              { description: { contains: search as string } }
+            ]
+          })
+        },
+        include: {
+          principal: {
+            select: {
+              id: true,
+              name: true,
+              code: true
+            }
+          },
+          commissionRates: {
+            where: {
+              isActive: true,
+              tierLevel: 0  // Get T0 (selling member tier)
+            },
+            select: {
+              tierLevel: true,
+              ratePercentage: true
+            }
+          }
+        },
+        orderBy: { createdAt: 'desc' }
+      });
+
+      return res.json({
+        success: true,
+        data: products
+      });
+    } catch (error) {
+      console.error('❌ Get products error:', error);
+      return res.status(500).json({
+        success: false,
+        error: {
+          code: 'SERVER_ERROR',
+          message: 'An error occurred while fetching products'
+        }
+      });
+    }
+  }
+
+  async getPrincipals(req: Request, res: Response) {
+    try {
+      const principals = await prisma.principal.findMany({
+        where: { status: 'ACTIVE' },
+        select: {
+          id: true,
+          name: true,
+          code: true
+        },
+        orderBy: { name: 'asc' }
+      });
+
+      return res.json({
+        success: true,
+        data: principals
+      });
+    } catch (error) {
+      console.error('❌ Get principals error:', error);
+      return res.status(500).json({
+        success: false,
+        error: {
+          code: 'SERVER_ERROR',
+          message: 'An error occurred while fetching principals'
+        }
+      });
+    }
+  }
 }
 
 export const userController = new UserController();
